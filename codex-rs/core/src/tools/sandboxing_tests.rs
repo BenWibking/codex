@@ -1,8 +1,17 @@
 use super::*;
 use crate::sandboxing::SandboxPermissions;
+#[cfg(target_os = "macos")]
+use crate::seatbelt_permissions::MacOsSeatbeltProfileExtensions;
+#[cfg(target_os = "macos")]
+use codex_protocol::models::MacOsSysctlPermission;
 use codex_protocol::protocol::GranularApprovalConfig;
 use codex_protocol::protocol::NetworkAccess;
+use codex_protocol::protocol::SandboxPolicy;
 use pretty_assertions::assert_eq;
+#[cfg(target_os = "macos")]
+use std::collections::HashMap;
+#[cfg(target_os = "macos")]
+use tempfile::tempdir;
 
 #[test]
 fn external_sandbox_skips_exec_approval_on_request() {
@@ -106,5 +115,66 @@ fn guardian_bypasses_sandbox_for_explicit_escalation_on_first_attempt() {
             },
         ),
         SandboxOverride::BypassSandboxFirstAttempt
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn sandbox_attempt_env_for_propagates_macos_extensions() {
+    let temp_dir = tempdir().expect("temp dir");
+    let manager = SandboxManager::new();
+    let sandbox_policy = SandboxPolicy::new_read_only_policy();
+    let file_system_policy = FileSystemSandboxPolicy::from(&sandbox_policy);
+    let extensions = MacOsSeatbeltProfileExtensions {
+        macos_sysctls: vec![
+            MacOsSysctlPermission::HwL1DCacheSize,
+            MacOsSysctlPermission::HwL2CacheSize,
+        ],
+        ..Default::default()
+    };
+    let attempt = SandboxAttempt {
+        sandbox: crate::exec::SandboxType::MacosSeatbelt,
+        policy: &sandbox_policy,
+        file_system_policy: &file_system_policy,
+        network_policy: NetworkSandboxPolicy::Restricted,
+        enforce_managed_network: false,
+        manager: &manager,
+        sandbox_cwd: temp_dir.path(),
+        macos_seatbelt_profile_extensions: Some(&extensions),
+        codex_linux_sandbox_exe: None,
+        use_legacy_landlock: false,
+        windows_sandbox_level: Default::default(),
+        windows_sandbox_private_desktop: false,
+    };
+
+    let request = attempt
+        .env_for(
+            CommandSpec {
+                program: "/usr/bin/true".to_string(),
+                args: vec![],
+                cwd: temp_dir.path().to_path_buf(),
+                env: HashMap::new(),
+                expiration: crate::exec::ExecExpiration::DefaultTimeout,
+                sandbox_permissions: SandboxPermissions::UseDefault,
+                additional_permissions: None,
+                justification: None,
+            },
+            None,
+        )
+        .expect("sandbox transform");
+
+    assert_eq!(
+        request.command.first().map(String::as_str),
+        Some(crate::seatbelt::MACOS_PATH_TO_SEATBELT_EXECUTABLE)
+    );
+    assert!(
+        request.command[2].contains("hw.l1dcachesize"),
+        "expected sysctl allowlist in seatbelt policy: {:?}",
+        request.command
+    );
+    assert!(
+        request.command[2].contains("hw.l2cachesize"),
+        "expected sysctl allowlist in seatbelt policy: {:?}",
+        request.command
     );
 }

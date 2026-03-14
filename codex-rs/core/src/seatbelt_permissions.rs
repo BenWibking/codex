@@ -7,6 +7,7 @@ pub use codex_protocol::models::MacOsAutomationPermission;
 pub use codex_protocol::models::MacOsContactsPermission;
 pub use codex_protocol::models::MacOsPreferencesPermission;
 pub use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+pub use codex_protocol::models::MacOsSysctlPermission;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct SeatbeltExtensionPolicy {
@@ -26,6 +27,7 @@ fn normalized_extensions(
             MacOsAutomationPermission::BundleIds(bundle_ids)
         };
     }
+    normalized.macos_sysctls = normalize_sysctls(&extensions.macos_sysctls);
 
     normalized
 }
@@ -94,6 +96,16 @@ pub(crate) fn build_seatbelt_extensions(
                 clauses.push(format!("(allow appleevent-send\n{destinations}\n)"));
             }
         }
+    }
+
+    if !extensions.macos_sysctls.is_empty() {
+        let sysctls = extensions
+            .macos_sysctls
+            .iter()
+            .map(|sysctl| format!("  (sysctl-name \"{}\")", sysctl.sysctl_name()))
+            .collect::<Vec<String>>()
+            .join("\n");
+        clauses.push(format!("(allow sysctl-read\n{sysctls}\n)"));
     }
 
     if extensions.macos_launch_services {
@@ -176,6 +188,15 @@ fn normalize_bundle_ids(bundle_ids: &[String]) -> Vec<String> {
         }
     }
     unique.into_iter().collect()
+}
+
+fn normalize_sysctls(sysctls: &[MacOsSysctlPermission]) -> Vec<MacOsSysctlPermission> {
+    sysctls
+        .iter()
+        .copied()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
 }
 
 fn is_valid_bundle_id(bundle_id: &str) -> bool {

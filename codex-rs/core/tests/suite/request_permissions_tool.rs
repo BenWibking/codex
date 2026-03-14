@@ -5,6 +5,8 @@ use anyhow::Result;
 use codex_core::config::Constrained;
 use codex_core::features::Feature;
 use codex_protocol::models::FileSystemPermissions;
+use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+use codex_protocol::models::MacOsSysctlPermission;
 use codex_protocol::protocol::AskForApproval;
 use codex_protocol::protocol::EventMsg;
 use codex_protocol::protocol::Op;
@@ -76,6 +78,16 @@ fn workspace_write_excluding_tmp() -> SandboxPolicy {
         network_access: false,
         exclude_tmpdir_env_var: true,
         exclude_slash_tmp: true,
+    }
+}
+
+fn cache_size_sysctl_extensions() -> MacOsSeatbeltProfileExtensions {
+    MacOsSeatbeltProfileExtensions {
+        macos_sysctls: vec![
+            MacOsSysctlPermission::HwL1DCacheSize,
+            MacOsSysctlPermission::HwL2CacheSize,
+        ],
+        ..Default::default()
     }
 }
 
@@ -194,6 +206,7 @@ async fn approved_folder_write_request_permissions_unblocks_later_exec_without_s
     let mut builder = test_codex().with_config(move |config| {
         config.permissions.approval_policy = Constrained::allow_any(approval_policy);
         config.permissions.sandbox_policy = Constrained::allow_any(sandbox_policy_for_config);
+        config.permissions.macos_seatbelt_profile_extensions = Some(cache_size_sysctl_extensions());
         config
             .features
             .enable(Feature::ExecPermissionApprovals)

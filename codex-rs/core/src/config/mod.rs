@@ -1204,6 +1204,11 @@ pub struct ConfigToml {
     #[serde(default)]
     pub permissions: Option<PermissionsToml>,
 
+    /// Optional macOS Seatbelt extension profile layered on top of the
+    /// default sandbox policy when running under Seatbelt.
+    #[serde(default)]
+    pub macos_seatbelt_profile_extensions: Option<MacOsSeatbeltProfileExtensions>,
+
     /// Optional external command to spawn for end-user notifications.
     #[serde(default)]
     pub notify: Option<Vec<String>>,
@@ -2607,7 +2612,7 @@ impl Config {
                 shell_environment_policy,
                 windows_sandbox_mode,
                 windows_sandbox_private_desktop,
-                macos_seatbelt_profile_extensions: None,
+                macos_seatbelt_profile_extensions: cfg.macos_seatbelt_profile_extensions.clone(),
             },
             approvals_reviewer,
             enforce_residency: enforce_residency.value,

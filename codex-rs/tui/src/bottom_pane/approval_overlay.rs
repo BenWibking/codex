@@ -817,6 +817,15 @@ pub(crate) fn format_additional_permissions_rule(
             };
             parts.push(format!("macOS contacts {value}"));
         }
+        if !macos.macos_sysctls.is_empty() {
+            let sysctls = macos
+                .macos_sysctls
+                .iter()
+                .map(|sysctl| sysctl.sysctl_name())
+                .collect::<Vec<_>>()
+                .join(", ");
+            parts.push(format!("macOS sysctls {sysctls}"));
+        }
     }
 
     if parts.is_empty() {
@@ -909,6 +918,7 @@ mod tests {
     use codex_protocol::models::MacOsAutomationPermission;
     use codex_protocol::models::MacOsPreferencesPermission;
     use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+    use codex_protocol::models::MacOsSysctlPermission;
     use codex_protocol::models::NetworkPermissions;
     use codex_protocol::protocol::ExecPolicyAmendment;
     use codex_protocol::protocol::NetworkApprovalProtocol;
@@ -1423,6 +1433,10 @@ mod tests {
                         "com.apple.Calendar".to_string(),
                         "com.apple.Notes".to_string(),
                     ]),
+                    macos_sysctls: vec![
+                        MacOsSysctlPermission::HwL1DCacheSize,
+                        MacOsSysctlPermission::HwL2CacheSize,
+                    ],
                     macos_launch_services: false,
                     macos_accessibility: true,
                     macos_calendar: true,

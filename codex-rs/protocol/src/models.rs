@@ -133,6 +133,27 @@ pub enum MacOsContactsPermission {
     ReadWrite,
 }
 
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema, TS,
+)]
+pub enum MacOsSysctlPermission {
+    #[serde(rename = "hw.l1dcachesize")]
+    #[ts(rename = "hw.l1dcachesize")]
+    HwL1DCacheSize,
+    #[serde(rename = "hw.l2cachesize")]
+    #[ts(rename = "hw.l2cachesize")]
+    HwL2CacheSize,
+}
+
+impl MacOsSysctlPermission {
+    pub const fn sysctl_name(self) -> &'static str {
+        match self {
+            MacOsSysctlPermission::HwL1DCacheSize => "hw.l1dcachesize",
+            MacOsSysctlPermission::HwL2CacheSize => "hw.l2cachesize",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Hash, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case", try_from = "MacOsAutomationPermissionDe")]
 pub enum MacOsAutomationPermission {
@@ -197,6 +218,8 @@ pub struct MacOsSeatbeltProfileExtensions {
     pub macos_preferences: MacOsPreferencesPermission,
     #[serde(alias = "automations")]
     pub macos_automation: MacOsAutomationPermission,
+    #[serde(alias = "sysctls")]
+    pub macos_sysctls: Vec<MacOsSysctlPermission>,
     #[serde(alias = "launch_services")]
     pub macos_launch_services: bool,
     #[serde(alias = "accessibility")]
@@ -1657,6 +1680,7 @@ mod tests {
                     macos_automation: MacOsAutomationPermission::BundleIds(vec![
                         "com.apple.Notes".to_string(),
                     ]),
+                    macos_sysctls: Vec::new(),
                     macos_launch_services: true,
                     macos_accessibility: true,
                     macos_calendar: true,
@@ -1684,6 +1708,7 @@ mod tests {
                 macos: Some(MacOsSeatbeltProfileExtensions {
                     macos_preferences: MacOsPreferencesPermission::ReadOnly,
                     macos_automation: MacOsAutomationPermission::None,
+                    macos_sysctls: Vec::new(),
                     macos_launch_services: false,
                     macos_accessibility: false,
                     macos_calendar: false,
@@ -1709,6 +1734,7 @@ mod tests {
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string(),
                 ]),
+                macos_sysctls: Vec::new(),
                 macos_launch_services: false,
                 macos_accessibility: false,
                 macos_calendar: false,
@@ -1724,6 +1750,7 @@ mod tests {
             serde_json::from_value::<MacOsSeatbeltProfileExtensions>(serde_json::json!({
                 "preferences": "read_write",
                 "automations": ["com.apple.Notes"],
+                "sysctls": ["hw.l2cachesize", "hw.l1dcachesize"],
                 "launch_services": true,
                 "accessibility": true,
                 "calendar": true,
@@ -1739,6 +1766,10 @@ mod tests {
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string(),
                 ]),
+                macos_sysctls: vec![
+                    MacOsSysctlPermission::HwL2CacheSize,
+                    MacOsSysctlPermission::HwL1DCacheSize,
+                ],
                 macos_launch_services: true,
                 macos_accessibility: true,
                 macos_calendar: true,

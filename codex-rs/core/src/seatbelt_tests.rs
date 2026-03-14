@@ -16,6 +16,7 @@ use crate::seatbelt_permissions::MacOsAutomationPermission;
 use crate::seatbelt_permissions::MacOsContactsPermission;
 use crate::seatbelt_permissions::MacOsPreferencesPermission;
 use crate::seatbelt_permissions::MacOsSeatbeltProfileExtensions;
+use crate::seatbelt_permissions::MacOsSysctlPermission;
 use codex_protocol::permissions::FileSystemAccessMode;
 use codex_protocol::permissions::FileSystemPath;
 use codex_protocol::permissions::FileSystemSandboxEntry;
@@ -202,6 +203,10 @@ fn seatbelt_args_include_macos_permission_extensions() {
             macos_automation: MacOsAutomationPermission::BundleIds(vec![
                 "com.apple.Notes".to_string(),
             ]),
+            macos_sysctls: vec![
+                MacOsSysctlPermission::HwL1DCacheSize,
+                MacOsSysctlPermission::HwL2CacheSize,
+            ],
             macos_launch_services: true,
             macos_accessibility: true,
             macos_calendar: true,
@@ -213,6 +218,8 @@ fn seatbelt_args_include_macos_permission_extensions() {
 
     assert!(policy.contains("(allow user-preference-write)"));
     assert!(policy.contains("(appleevent-destination \"com.apple.Notes\")"));
+    assert!(policy.contains("(sysctl-name \"hw.l1dcachesize\")"));
+    assert!(policy.contains("(sysctl-name \"hw.l2cachesize\")"));
     assert!(policy.contains("com.apple.axserver"));
     assert!(policy.contains("com.apple.CalendarAgent"));
 }
@@ -928,8 +935,14 @@ fn create_seatbelt_args_for_cwd_as_git_repo() {
         .map(PathBuf::from)
         .and_then(|p| p.canonicalize().ok())
         .map(|p| p.to_string_lossy().to_string());
+    let slash_tmp = PathBuf::from("/tmp")
+        .canonicalize()
+        .expect("canonicalize /tmp")
+        .to_string_lossy()
+        .to_string();
+    let distinct_tmpdir_env_var = tmpdir_env_var.as_ref().filter(|p| *p != &slash_tmp);
 
-    let tempdir_policy_entry = if tmpdir_env_var.is_some() {
+    let tempdir_policy_entry = if distinct_tmpdir_env_var.is_some() {
         r#" (subpath (param "WRITABLE_ROOT_2"))"#
     } else {
         ""
@@ -973,16 +986,10 @@ fn create_seatbelt_args_for_cwd_as_git_repo() {
             "-DWRITABLE_ROOT_0_RO_1={}",
             dot_codex_canonical.to_string_lossy()
         ),
-        format!(
-            "-DWRITABLE_ROOT_1={}",
-            PathBuf::from("/tmp")
-                .canonicalize()
-                .expect("canonicalize /tmp")
-                .to_string_lossy()
-        ),
+        format!("-DWRITABLE_ROOT_1={}", slash_tmp),
     ];
 
-    if let Some(p) = tmpdir_env_var {
+    if let Some(p) = distinct_tmpdir_env_var {
         expected_args.push(format!("-DWRITABLE_ROOT_2={p}"));
     }
 

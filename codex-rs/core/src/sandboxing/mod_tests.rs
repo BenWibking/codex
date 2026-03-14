@@ -23,6 +23,8 @@ use codex_protocol::models::MacOsContactsPermission;
 use codex_protocol::models::MacOsPreferencesPermission;
 #[cfg(target_os = "macos")]
 use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+#[cfg(target_os = "macos")]
+use codex_protocol::models::MacOsSysctlPermission;
 use codex_protocol::models::NetworkPermissions;
 use codex_protocol::models::PermissionProfile;
 use codex_protocol::permissions::FileSystemAccessMode;
@@ -265,6 +267,7 @@ fn intersect_permission_profiles_preserves_default_macos_grants() {
             macos_automation: MacOsAutomationPermission::BundleIds(vec![
                 "com.apple.Notes".to_string(),
             ]),
+            macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
             macos_launch_services: false,
             macos_accessibility: true,
             macos_calendar: true,
@@ -300,6 +303,7 @@ fn normalize_additional_permissions_preserves_macos_permissions() {
             macos_automation: MacOsAutomationPermission::BundleIds(vec![
                 "com.apple.Notes".to_string(),
             ]),
+            macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
             macos_launch_services: true,
             macos_accessibility: true,
             macos_calendar: true,
@@ -317,6 +321,7 @@ fn normalize_additional_permissions_preserves_macos_permissions() {
             macos_automation: MacOsAutomationPermission::BundleIds(vec![
                 "com.apple.Notes".to_string(),
             ]),
+            macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
             macos_launch_services: true,
             macos_accessibility: true,
             macos_calendar: true,
@@ -385,6 +390,7 @@ fn effective_permissions_merge_macos_extensions_with_additional_permissions() {
             macos_automation: MacOsAutomationPermission::BundleIds(vec![
                 "com.apple.Calendar".to_string(),
             ]),
+            macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
             macos_launch_services: false,
             macos_accessibility: false,
             macos_calendar: false,
@@ -401,6 +407,7 @@ fn effective_permissions_merge_macos_extensions_with_additional_permissions() {
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string(),
                 ]),
+                macos_sysctls: vec![MacOsSysctlPermission::HwL2CacheSize],
                 macos_launch_services: true,
                 macos_accessibility: true,
                 macos_calendar: true,
@@ -419,6 +426,10 @@ fn effective_permissions_merge_macos_extensions_with_additional_permissions() {
                 "com.apple.Calendar".to_string(),
                 "com.apple.Notes".to_string(),
             ]),
+            macos_sysctls: vec![
+                MacOsSysctlPermission::HwL1DCacheSize,
+                MacOsSysctlPermission::HwL2CacheSize,
+            ],
             macos_launch_services: true,
             macos_accessibility: true,
             macos_calendar: true,

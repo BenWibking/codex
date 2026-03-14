@@ -46,6 +46,13 @@
         },
         "reminders": {
           "type": "boolean"
+        },
+        "sysctls": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/MacOsSysctlPermission"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -2253,6 +2260,15 @@
             "boolean",
             "null"
           ]
+        },
+        "sysctls": {
+          "items": {
+            "$ref": "#/definitions/MacOsSysctlPermission"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "type": "object"
@@ -2516,6 +2532,13 @@
         "none",
         "read_only",
         "read_write"
+      ],
+      "type": "string"
+    },
+    "MacOsSysctlPermission": {
+      "enum": [
+        "hw.l1dcachesize",
+        "hw.l2cachesize"
       ],
       "type": "string"
     },

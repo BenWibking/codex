@@ -4,6 +4,7 @@ use codex_protocol::models::MacOsAutomationPermission;
 use codex_protocol::models::MacOsContactsPermission;
 use codex_protocol::models::MacOsPreferencesPermission;
 use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+use codex_protocol::models::MacOsSysctlPermission;
 
 /// Merges macOS seatbelt profile extensions by taking the permissive union of
 /// each permission field.
@@ -24,6 +25,10 @@ pub(crate) fn merge_macos_seatbelt_profile_extensions(
             macos_automation: union_macos_automation_permission(
                 &base.macos_automation,
                 &permissions.macos_automation,
+            ),
+            macos_sysctls: union_macos_sysctl_permissions(
+                &base.macos_sysctls,
+                &permissions.macos_sysctls,
             ),
             macos_launch_services: base.macos_launch_services || permissions.macos_launch_services,
             macos_accessibility: base.macos_accessibility || permissions.macos_accessibility,
@@ -52,6 +57,10 @@ pub(crate) fn intersect_macos_seatbelt_profile_extensions(
             Some(MacOsSeatbeltProfileExtensions {
                 macos_preferences: requested.macos_preferences.min(granted.macos_preferences),
                 macos_automation,
+                macos_sysctls: intersect_macos_sysctl_permissions(
+                    &requested.macos_sysctls,
+                    &granted.macos_sysctls,
+                ),
                 macos_launch_services: requested.macos_launch_services
                     && granted.macos_launch_services,
                 macos_accessibility: requested.macos_accessibility && granted.macos_accessibility,
@@ -88,6 +97,18 @@ fn union_macos_contacts_permission(
     } else {
         base.clone()
     }
+}
+
+fn union_macos_sysctl_permissions(
+    base: &[MacOsSysctlPermission],
+    requested: &[MacOsSysctlPermission],
+) -> Vec<MacOsSysctlPermission> {
+    base.iter()
+        .chain(requested.iter())
+        .copied()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
 }
 
 /// Unions two automation permissions by keeping the more permissive result.
@@ -147,6 +168,20 @@ fn intersect_macos_automation_permission(
             }
         }
     }
+}
+
+fn intersect_macos_sysctl_permissions(
+    requested: &[MacOsSysctlPermission],
+    granted: &[MacOsSysctlPermission],
+) -> Vec<MacOsSysctlPermission> {
+    let granted = granted.iter().copied().collect::<BTreeSet<_>>();
+    requested
+        .iter()
+        .filter(|sysctl| granted.contains(sysctl))
+        .copied()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
 }
 
 #[cfg(all(test, target_os = "macos"))]

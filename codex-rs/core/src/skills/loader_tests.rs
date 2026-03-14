@@ -14,6 +14,7 @@ use codex_protocol::models::MacOsAutomationPermission;
 use codex_protocol::models::MacOsContactsPermission;
 use codex_protocol::models::MacOsPreferencesPermission;
 use codex_protocol::models::MacOsSeatbeltProfileExtensions;
+use codex_protocol::models::MacOsSysctlPermission;
 use codex_protocol::models::PermissionProfile;
 use codex_protocol::protocol::SkillScope;
 use codex_utils_absolute_path::AbsolutePathBuf;
@@ -689,6 +690,7 @@ permissions:
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string(),
                 ]),
+                macos_sysctls: Vec::new(),
                 macos_launch_services: true,
                 macos_accessibility: true,
                 macos_calendar: true,
@@ -718,6 +720,7 @@ permissions:
             macos: Some(MacOsSeatbeltProfileExtensions {
                 macos_preferences: MacOsPreferencesPermission::ReadOnly,
                 macos_automation: MacOsAutomationPermission::None,
+                macos_sysctls: Vec::new(),
                 macos_launch_services: false,
                 macos_accessibility: false,
                 macos_calendar: false,
@@ -772,6 +775,8 @@ permissions:
     macos_preferences: "read_write"
     macos_automation:
       - "com.apple.Notes"
+    macos_sysctls:
+      - "hw.l1dcachesize"
     macos_launch_services: true
     macos_accessibility: true
     macos_calendar: true
@@ -795,6 +800,7 @@ permissions:
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string()
                 ],),
+                macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
                 macos_launch_services: true,
                 macos_accessibility: true,
                 macos_calendar: true,
@@ -821,6 +827,8 @@ permissions:
     macos_preferences: "read_write"
     macos_automation:
       - "com.apple.Notes"
+    macos_sysctls:
+      - "hw.l1dcachesize"
     macos_launch_services: true
     macos_accessibility: true
     macos_calendar: true
@@ -844,6 +852,7 @@ permissions:
                 macos_automation: MacOsAutomationPermission::BundleIds(vec![
                     "com.apple.Notes".to_string()
                 ],),
+                macos_sysctls: vec![MacOsSysctlPermission::HwL1DCacheSize],
                 macos_launch_services: true,
                 macos_accessibility: true,
                 macos_calendar: true,

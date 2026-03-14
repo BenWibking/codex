@@ -742,6 +742,107 @@
         }
       ]
     },
+    "MacOsAutomationPermission": {
+      "oneOf": [
+        {
+          "enum": [
+            "none",
+            "all"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bundle_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "bundle_ids"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "MacOsContactsPermission": {
+      "enum": [
+        "none",
+        "read_only",
+        "read_write"
+      ],
+      "type": "string"
+    },
+    "MacOsPreferencesPermission": {
+      "enum": [
+        "none",
+        "read_only",
+        "read_write"
+      ],
+      "type": "string"
+    },
+    "MacOsSeatbeltProfileExtensions": {
+      "properties": {
+        "macos_accessibility": {
+          "default": false,
+          "type": "boolean"
+        },
+        "macos_automation": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MacOsAutomationPermission"
+            }
+          ],
+          "default": "none"
+        },
+        "macos_calendar": {
+          "default": false,
+          "type": "boolean"
+        },
+        "macos_contacts": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MacOsContactsPermission"
+            }
+          ],
+          "default": "none"
+        },
+        "macos_launch_services": {
+          "default": false,
+          "type": "boolean"
+        },
+        "macos_preferences": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/MacOsPreferencesPermission"
+            }
+          ],
+          "default": "read_only"
+        },
+        "macos_reminders": {
+          "default": false,
+          "type": "boolean"
+        },
+        "macos_sysctls": {
+          "default": [],
+          "items": {
+            "$ref": "#/definitions/MacOsSysctlPermission"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "MacOsSysctlPermission": {
+      "enum": [
+        "hw.l1dcachesize",
+        "hw.l2cachesize"
+      ],
+      "type": "string"
+    },
     "MemoriesToml": {
       "additionalProperties": false,
       "description": "Memories settings loaded from config.toml.",
@@ -2148,6 +2249,15 @@
         }
       ],
       "description": "Directory where Codex writes log files, for example `codex-tui.log`. Defaults to `$CODEX_HOME/log`."
+    },
+    "macos_seatbelt_profile_extensions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MacOsSeatbeltProfileExtensions"
+        }
+      ],
+      "default": null,
+      "description": "Optional macOS Seatbelt extension profile layered on top of the default sandbox policy when running under Seatbelt."
     },
     "mcp_oauth_callback_port": {
       "description": "Optional fixed port for the local HTTP callback server used during MCP OAuth login. When unset, Codex will bind to an ephemeral port chosen by the OS.",

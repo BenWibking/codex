@@ -33,6 +33,8 @@ Seatbelt also supports macOS permission-profile extensions layered on top of
   enables broad Apple Events send permissions.
 - `macos_automation = ["com.apple.Notes", ...]`:
   enables Apple Events send only to listed bundle IDs.
+- `macos_sysctls = ["hw.l1dcachesize", "hw.l2cachesize"]`:
+  enables scoped `sysctl-read` clauses for the supported cache-size sysctls.
 - `macos_launch_services = true`:
   enables LaunchServices lookups and open/launch operations.
 - `macos_accessibility = true`:

@@ -2,6 +2,7 @@ use super::MacOsAutomationPermission;
 use super::MacOsContactsPermission;
 use super::MacOsPreferencesPermission;
 use super::MacOsSeatbeltProfileExtensions;
+use super::MacOsSysctlPermission;
 use super::build_seatbelt_extensions;
 
 #[test]
@@ -104,6 +105,23 @@ fn reminders_emit_calendar_agent_and_remindd_lookups() {
     });
     assert!(policy.policy.contains("com.apple.CalendarAgent"));
     assert!(policy.policy.contains("com.apple.remindd"));
+}
+
+#[test]
+fn sysctls_emit_sorted_sysctl_read_clause() {
+    let policy = build_seatbelt_extensions(&MacOsSeatbeltProfileExtensions {
+        macos_sysctls: vec![
+            MacOsSysctlPermission::HwL2CacheSize,
+            MacOsSysctlPermission::HwL1DCacheSize,
+            MacOsSysctlPermission::HwL2CacheSize,
+        ],
+        ..Default::default()
+    });
+
+    assert!(policy.policy.contains("(allow sysctl-read"));
+    assert!(policy.policy.contains("(sysctl-name \"hw.l1dcachesize\")"));
+    assert!(policy.policy.contains("(sysctl-name \"hw.l2cachesize\")"));
+    assert_eq!(policy.policy.matches("hw.l2cachesize").count(), 1);
 }
 
 #[test]
